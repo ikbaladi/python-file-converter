@@ -1,0 +1,29 @@
+PassengerAppRoot /home/yourusername/python.apcelix.com
+PassengerBaseURI /
+PassengerPython /home/yourusername/virtualenv/python.apcelix.com/3.9/bin/python
+PassengerAppLogFile /home/yourusername/logs/passenger.log
+
+# Increase upload size
+php_value upload_max_filesize 16M
+php_value post_max_size 16M
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# Prevent directory listing
+Options -Indexes
+
+# Protect sensitive files
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "\.(py|pyc|pyo|ini|log|cfg|env)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>

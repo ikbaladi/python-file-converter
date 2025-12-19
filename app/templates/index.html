@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Converter - Convert Images & PDFs Online</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: 600;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .upload-area {
+            border: 3px dashed #d0d0d0;
+            border-radius: 12px;
+            padding: 60px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .upload-subtext {
+            font-size: 14px;
+            color: #999;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .selected-file {
+            display: none;
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .selected-file.show {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-icon {
+            font-size: 24px;
+        }
+
+        .remove-file {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .remove-file:hover {
+            background: #cc0000;
+        }
+
+        .format-selector {
+            margin-bottom: 20px;
+        }
+
+        .format-selector label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .format-selector select,
+        .format-selector input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .format-selector select:focus,
+        .format-selector input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .convert-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .convert-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            display: none;
+            background: #f0f9ff;
+            border: 2px solid #0ea5e9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.error {
+            background: #fef2f2;
+            border-color: #ef4444;
+        }
+
+        .result-icon {
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .result-text {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .download-btn {
+            width: 100%;
+            padding: 12px;
+            background: #0ea5e9;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .download-btn:hover {
+            background: #0284c7;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .tabs {
+                overflow-x: auto;
+            }
+
+            .tab {
+                font-size: 14px;
+                padding: 10px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔄 File Converter</h1>
+            <p>Convert and compress your files instantly</p>
+        </div>
+
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" data-tab="image-convert">Image Convert</button>
+                <button class="tab" data-tab="image-compress">Image Compress</button>
+                <button class="tab" data-tab="image-pdf">Image to PDF</button>
+                <button class="tab" data-tab="pdf-compress">PDF Compress</button>
+            </div>
+
+            <!-- Image Convert -->
+            <div class="tab-content active" id="image-convert">
+                <form id="form-image-convert">
+                    <div class="upload-area" id="upload-area-1">
+                        <div class="upload-icon">📁</div>
+                        <div class="upload-text">Click to upload or drag and drop</div>
+                        <div class="upload-subtext">PNG, JPG, JPEG, GIF, BMP, WEBP, TIFF (Max 16MB)</div>
+                        <input type="file" class="file-input" id="file-1" accept="image/*">
+                    </div>
+                    <div class="selected-file" id="selected-1">
+                        <div class="file-info">
+                            <span class="file-icon">📄</span>
+                            <span class="file-name"></span>
+                        </div>
+                        <button type="button" class="remove-file">Remove</button>
+                    </div>
+                    <div class="format-selector">
+                        <label>Convert to:</label>
+                        <select id="output-format-1" required>
+                            <option value="">Select format</option>
+                            <option value="png">PNG</option>
+                            <option value="jpg">JPG</option>
+                            <option value="webp">WebP</option>
+                            <option value="bmp">BMP</option>
+                            <option value="gif">GIF</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="convert-btn" disabled>Convert Image</button>
+                </form>
+            </div>
+
+            <!-- Image Compress -->
+            <div class="tab-content" id="image-compress">
+                <form id="form-image-compress">
+                    <div class="upload-area" id="upload-area-2">
+                        <div class="upload-icon">📁</div>
+                        <div class="upload-text">Click to upload or drag and drop</div>
+                        <div class="upload-subtext">PNG, JPG, JPEG (Max 16MB)</div>
+                        <input type="file" class="file-input" id="file-2" accept="image/*">
+                    </div>
+                    <div class="selected-file" id="selected-2">
+                        <div class="file-info">
+                            <span class="file-icon">📄</span>
+                            <span class="file-name"></span>
+                        </div>
+                        <button type="button" class="remove-file">Remove</button>
+                    </div>
+                    <div class="format-selector">
+                        <label>Quality (1-100):</label>
+                        <input type="number" id="quality" min="1" max="100" value="85">
+                    </div>
+                    <button type="submit" class="convert-btn" disabled>Compress Image</button>
+                </form>
+            </div>
+
+            <!-- Image to PDF -->
+            <div class="tab-content" id="image-pdf">
+                <form id="form-image-pdf">
+                    <div class="upload-area" id="upload-area-3">
+                        <div class="upload-icon">📁</div>
+                        <div class="upload-text">Click to upload or drag and drop</div>
+                        <div class="upload-subtext">PNG, JPG, JPEG (Max 16MB)</div>
+                        <input type="file" class="file-input" id="file-3" accept="image/*">
+                    </div>
+                    <div class="selected-file" id="selected-3">
+                        <div class="file-info">
+                            <span class="file-icon">📄</span>
+                            <span class="file-name"></span>
+                        </div>
+                        <button type="button" class="remove-file">Remove</button>
+                    </div>
+                    <button type="submit" class="convert-btn" disabled>Convert to PDF</button>
+                </form>
+            </div>
+
+            <!-- PDF Compress -->
+            <div class="tab-content" id="pdf-compress">
+                <form id="form-pdf-compress">
+                    <div class="upload-area" id="upload-area-4">
+                        <div class="upload-icon">📁</div>
+                        <div class="upload-text">Click to upload or drag and drop</div>
+                        <div class="upload-subtext">PDF files only (Max 16MB)</div>
+                        <input type="file" class="file-input" id="file-4" accept=".pdf">
+                    </div>
+                    <div class="selected-file" id="selected-4">
+                        <div class="file-info">
+                            <span class="file-icon">📄</span>
+                            <span class="file-name"></span>
+                        </div>
+                        <button type="button" class="remove-file">Remove</button>
+                    </div>
+                    <button type="submit" class="convert-btn" disabled>Compress PDF</button>
+                </form>
+            </div>
+
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Processing your file...</p>
+            </div>
+
+            <div class="result">
+                <div class="result-icon"></div>
+                <div class="result-text"></div>
+                <a href="#" class="download-btn" style="display: none;">Download File</a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Made with ❤️ | Free & Secure | Files deleted after 24 hours</p>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+                
+                resetUI();
+            });
+        });
+
+        // Upload area handlers
+        for (let i = 1; i <= 4; i++) {
+            const uploadArea = document.getElementById(`upload-area-${i}`);
+            const fileInput = document.getElementById(`file-${i}`);
+            const selectedFile = document.getElementById(`selected-${i}`);
+            const convertBtn = uploadArea.closest('.tab-content').querySelector('.convert-btn');
+
+            uploadArea.addEventListener('click', () => fileInput.click());
+
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    handleFileSelect(fileInput, selectedFile, convertBtn);
+                }
+            });
+
+            fileInput.addEventListener('change', () => {
+                handleFileSelect(fileInput, selectedFile, convertBtn);
+            });
+
+            selectedFile.querySelector('.remove-file').addEventListener('click', () => {
+                fileInput.value = '';
+                selectedFile.classList.remove('show');
+                convertBtn.disabled = true;
+            });
+        }
+
+        function handleFileSelect(input, display, btn) {
+            if (input.files.length) {
+                const fileName = input.files[0].name;
+                display.querySelector('.file-name').textContent = fileName;
+                display.classList.add('show');
+                btn.disabled = false;
+            }
+        }
+
+        // Form submissions
+        const forms = [
+            { id: 'form-image-convert', type: 'image_convert', fileId: 'file-1' },
+            { id: 'form-image-compress', type: 'image_compress', fileId: 'file-2' },
+            { id: 'form-image-pdf', type: 'image_to_pdf', fileId: 'file-3' },
+            { id: 'form-pdf-compress', type: 'pdf_compress', fileId: 'file-4' }
+        ];
+
+        forms.forEach(form => {
+            document.getElementById(form.id).addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const formData = new FormData();
+                const fileInput = document.getElementById(form.fileId);
+                formData.append('file', fileInput.files[0]);
+                formData.append('conversion_type', form.type);
+
+                if (form.type === 'image_convert') {
+                    formData.append('output_format', document.getElementById('output-format-1').value);
+                } else if (form.type === 'image_compress') {
+                    formData.append('quality', document.getElementById('quality').value);
+                }
+
+                showLoading();
+
+                try {
+                    const response = await fetch('/convert', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+                    hideLoading();
+
+                    if (result.success) {
+                        showResult(true, `✅ ${result.message}<br>File size: ${result.file_size}`, result.filename);
+                    } else {
+                        showResult(false, `❌ ${result.error}`);
+                    }
+                } catch (error) {
+                    hideLoading();
+                    showResult(false, `❌ Error: ${error.message}`);
+                }
+            });
+        });
+
+        function showLoading() {
+            document.querySelector('.loading').classList.add('show');
+            document.querySelector('.result').classList.remove('show');
+        }
+
+        function hideLoading() {
+            document.querySelector('.loading').classList.remove('show');
+        }
+
+        function showResult(success, message, filename = null) {
+            const result = document.querySelector('.result');
+            const resultIcon = result.querySelector('.result-icon');
+            const resultText = result.querySelector('.result-text');
+            const downloadBtn = result.querySelector('.download-btn');
+
+            result.classList.remove('error');
+            if (!success) result.classList.add('error');
+
+            resultIcon.textContent = success ? '✅' : '❌';
+            resultText.innerHTML = message;
+
+            if (success && filename) {
+                downloadBtn.href = `/download/${filename}`;
+                downloadBtn.style.display = 'inline-block';
+            } else {
+                downloadBtn.style.display = 'none';
+            }
+
+            result.classList.add('show');
+        }
+
+        function resetUI() {
+            document.querySelector('.result').classList.remove('show');
+            document.querySelector('.loading').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
